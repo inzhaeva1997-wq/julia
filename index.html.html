@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Юлия | Педагог в EasyCode</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --washi: #fdfcf9;
+      --sumi: #221e1b;
+      --sumi-light: #5a524a;
+      --beni: #9e2b4d;
+      --sakura: #e1b9b4;
+      --kogane: #efd0a9;
+      --mist: rgba(158, 43, 77, 0.08);
+      --shadow-sm: 0 2px 8px rgba(158, 43, 77, 0.04);
+      --shadow-md: 0 6px 20px -4px rgba(158, 43, 77, 0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--washi);
+      color: var(--sumi);
+      line-height: 1.65;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ✅ Восстановлена плавная анимация */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-in.appear {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    header {
+      padding: 6rem 0 4rem;
+      background: var(--washi);
+      border-bottom: 1px solid var(--sakura);
+    }
+
+    /* ——— Герой: гибкая компоновка ——— */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-content {
+      order: 1;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      order: 2;
+    }
+
+    /* ——— Фото + подпись ——— */
+    .portrait-and-caption {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .portrait-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+    }
+
+    .portrait-container::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      box-shadow: 0 0 0 3px var(--mist);
+      z-index: 1;
+    }
+
+    .portrait {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      box-shadow: var(--shadow-md);
+      z-index: 2;
+    }
+
+    .reactions-caption {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--beni);
+      line-height: 1.4;
+      max-width: 300px;
+    }
+
+    /* ——— Панель реакций ——— */
+    .reactions-panel {
+      background: rgba(239, 208, 169, 0.08);
+      border-radius: 18px;
+      padding: 1.3rem;
+      width: 300px;
+      border: 1px solid var(--sakura);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reactions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      justify-items: center;
+    }
+
+    .reaction-btn {
+      background: none;
+      border: none;
+      padding: 0.55rem;
+      cursor: pointer;
+      font-size: 27px;
+      opacity: 0.85;
+      color: var(--sumi);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border-radius: 10px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reaction-btn:hover {
+      opacity: 1;
+      transform: scale(1.22) rotate(2deg);
+      background: rgba(239, 208, 169, 0.28);
+      color: var(--beni);
+    }
+
+    .reaction-btn.clicked {
+      animation: pulse 0.4s, fade-out 0.3s 0.25s forwards;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+    @keyframes fade-out {
+      to { opacity: 0; transform: scale(0.75); }
+    }
+
+    /* ——— СЧЁТЧИК ПОД ФОТО ——— */
+    .reactions-summary-below {
+      margin-top: 1rem;
+      font-size: 1.05rem;
+      color: var(--sumi-light);
+      text-align: center;
+      min-height: 1.4rem;
+    }
+
+    .reactions-summary-below span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 12px;
+      background: rgba(225, 185, 180, 0.14);
+      font-weight: 500;
+    }
+
+    /* ——— Частицы ——— */
+    .firework-particle {
+      position: absolute;
+      pointer-events: none;
+      font-size: 0.65rem;
+      opacity: 0;
+      z-index: 10;
+      color: var(--kogane);
+      text-shadow: 0 0 4px rgba(239, 208, 169, 0.6);
+      will-change: transform, opacity;
+    }
+
+    /* ——— Основной контент ——— */
+    .hero-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 4.3rem;
+      color: var(--beni);
+      margin-bottom: 1rem;
+      line-height: 1.04;
+    }
+
+    .hero-content h2 {
+      font-size: 1.52rem;
+      font-weight: 500;
+      color: var(--sumi-light);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-content p {
+      font-size: 1.13rem;
+      color: var(--sumi-light);
+      max-width: 600px;
+      margin-bottom: 1.8rem;
+      line-height: 1.7;
+    }
+
+    /* Sections (без изменений, но с fade-in) */
+    section {
+      padding: 5rem 0;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.55rem;
+      font-weight: 600;
+      color: var(--beni);
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 72px;
+      height: 3px;
+      background: var(--sakura);
+      border-radius: 2px;
+      margin-top: 0.75rem;
+    }
+
+    #about {
+      background-color: #fcf9f6;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.1rem;
+    }
+
+    .card {
+      background: var(--washi);
+      border-radius: 18px;
+      padding: 2.3rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(225, 185, 180, 0.3);
+      opacity: 0;
+      transform: translateY(15px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .card.appear {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px -6px rgba(158, 43, 77, 0.12);
+    }
+
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: var(--beni);
+      margin-bottom: 1.1rem;
+    }
+
+    .card p {
+      color: var(--sumi-light);
+      font-size: 1.02rem;
+    }
+
+    .tags {
+      margin-top: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.58rem;
+    }
+
+    .tag {
+      background: rgba(239, 208, 169, 0.22);
+      color: var(--beni);
+      padding: 0.38rem 1.05rem;
+      border-radius: 30px;
+      font-size: 0.89rem;
+      font-weight: 500;
+    }
+
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(162px, 1fr));
+      gap: 2.1rem;
+      margin-top: 2.6rem;
+      justify-items: center;
+    }
+
+    .interest {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 162px;
+    }
+
+    .interest-icon {
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.65rem;
+      background: rgba(239, 208, 169, 0.14);
+      border-radius: 18px;
+      margin-bottom: 0.78rem;
+      color: var(--beni);
+      transition: transform 0.42s;
+    }
+
+    .interest:hover .interest-icon {
+      transform: scale(1.16) translateY(-5px);
+      background: rgba(225, 185, 180, 0.28);
+      color: var(--sumi);
+    }
+
+    .interest-icon.kitten {
+      color: var(--kogane);
+      transition: transform 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .interest-icon.kitten:hover {
+      transform: scale(1.22) translateY(-8px);
+      background: rgba(239, 208, 169, 0.32);
+    }
+
+    .interest-label {
+      font-weight: 600;
+      color: var(--sumi);
+      font-size: 1.06rem;
+      margin-top: 0.52rem;
+    }
+
+    footer {
+      background: #fbf4ee;
+      padding: 3.6rem 0;
+      text-align: center;
+      border-top: 1px solid var(--sakura);
+    }
+
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.52rem;
+      background: var(--beni);
+      color: white;
+      padding: 0.92rem 2.25rem;
+      border-radius: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.4s;
+      box-shadow: var(--shadow-sm);
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .contact-btn:hover {
+      background: #842442;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 14px rgba(158, 43, 77, 0.2);
+    }
+
+    @media (max-width: 900px) {
+      .portrait-and-caption {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      .reactions-caption {
+        max-width: 100%;
+      }
+      .reactions-panel {
+        width: 100%;
+        max-width: 320px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-content,
+      .hero-visual {
+        align-items: center;
+      }
+      .hero-content h1 { font-size: 2.9rem; }
+      .portrait-container { width: 260px; height: 260px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-content h1 { font-size: 2.4rem; }
+      .portrait-container { width: 220px; height: 220px; }
+      .reactions-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="fade-in">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-content">
+          <h1>Юлия</h1>
+          <h2>Педагог в EasyCode · Разработчик · Автор образовательных решений</h2>
+          <p>
+            Объединяю техническую экспертизу в программировании с глубоким пониманием детского развития и педагогических процессов, чтобы помогать детям не просто писать код — а мыслить, создавать и верить в себя.
+          </p>
+        </div>
+        <div class="hero-visual">
+          <!-- Фото + подпись в одном ряду -->
+          <div class="portrait-and-caption">
+            <div class="portrait-container">
+              <img 
+                src="https://sun9-51.userapi.com/s/v1/ig2/QpGN2njXZzkfkY5oYzALAL6NQTghAo0duvs7iIQfxETxuwCSFi7TExRuBSq32HUqROO6fQicDJkDj6ErXbZEgQlH.jpg?quality=95&as=32x48,48x72,72x108,108x162,160x240,240x360,360x540,480x720,540x810,640x960,720x1080,1080x1620,1280x1920,1440x2160,1707x2560&from=bu&cs=1707x0" 
+                alt="Юлия — педагог и разработчик"
+                class="portrait"
+              />
+            </div>
+            <div class="reactions-caption">
+              Оставь реакцию — и получишь в подарок мою радостную улыбку 😊
+            </div>
+          </div>
+
+          <!-- Панель реакций -->
+          <div class="reactions-panel">
+            <div class="reactions-grid">
+              <button class="reaction-btn" data-emoji="❤️">❤️</button>
+              <button class="reaction-btn" data-emoji="🌟">🌟</button>
+              <button class="reaction-btn" data-emoji="🐾">🐾</button>
+              <button class="reaction-btn" data-emoji="🎮">🎮</button>
+              <button class="reaction-btn" data-emoji="📚">📚</button>
+              <button class="reaction-btn" data-emoji="✨">✨</button>
+            </div>
+          </div>
+
+          <!-- ✅ Счётчик ПОД фото -->
+          <div class="reactions-summary-below" id="reactions-summary"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Остальные блоки — с fade-in -->
+  <section id="about" class="fade-in">
+    <div class="container">
+      <h2 class="section-title">Обо мне</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>🎓 Два высших образования</h3>
+          <p>Информатика и программирование — фундамент технической экспертизы.<br>
+             Психология и педагогика — ключ к пониманию мотивации, развития и индивидуального подхода.</p>
+          <div class="tags">
+            <span class="tag">Программирование</span>
+            <span class="tag">Психология</span>
+            <span class="tag">Педагогика</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>👩‍🏫 Педагог в EasyCode</h3>
+          <p>Работаю с детьми 7–17 лет: от первых шагов в Scratch до серьёзных проектов на Python и Unity.<br>
+             Мои уроки строятся на доверии, рефлексии и «эффекте волшебника» — когда ученик сам открывает решение.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="interests" class="fade-in">
+    <div class="container">
+      <h2 class="section-title">Что меня вдохновляет</h2>
+      <div class="interests-grid">
+        <div class="interest">
+          <div class="interest-icon">🕹️</div>
+          <div class="interest-label">Создание игр</div>
+        </div>
+        <div class="interest">
+          <div class="interest-icon">🧒</div>
+          <div class="interest-label">Обучение детей</div>
+        </div>
+        <div class="interest">
+          <div class="interest-icon">📖</div>
+          <div class="interest-label">Чтение</div>
+        </div>
+        <div class="interest">
+          <div class="interest-icon">💻</div>
+          <div class="interest-label">Компьютерные игры</div>
+        </div>
+        <div class="interest">
+          <div class="interest-icon">🐾</div>
+          <div class="interest-label">Котики</div>
+        </div>
+      </div>
+      <p style="text-align: center; margin-top: 2.5rem; color: var(--sumi-light); max-width: 700px; margin-left: auto; margin-right: auto; font-style: italic;">
+        Котики — не просто милота. Это источник спокойствия, вдохновения и напоминание: даже в коде важна грация и интуиция.
+      </p>
+    </div>
+  </section>
+
+  <footer class="fade-in">
+    <div class="container">
+      <p style="color: var(--sumi-light); margin-bottom: 1.5rem;">
+        Готова к коллаборациям: разработка образовательных игр, консультации по методике, создание курсов.
+      </p>
+      <a href="mailto:your.email@example.com" class="contact-btn">
+        ✉️ Связаться со мной
+      </a>
+      <p style="margin-top: 2rem; color: var(--sumi-light); font-size: 0.9rem;">
+        © 2025 Юлия. Портфолио обновлено 12 ноября 2025 г.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ✅ Восстановлен Intersection Observer для всех .fade-in и .card
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('appear');
+          }
+        });
+      }, { threshold: 0.15 });
+
+      document.querySelectorAll('.fade-in, .card').forEach(el => {
+        observer.observe(el);
+      });
+
+      // Котик
+      const kittenItems = Array.from(document.querySelectorAll('.interest-label'))
+        .filter(el => el.textContent.trim() === 'Котики')
+        .map(el => el.closest('.interest'));
+      kittenItems.forEach(item => {
+        const icon = item.querySelector('.interest-icon');
+        if (icon) icon.classList.add('kitten');
+      });
+
+      // Реакции
+      const emojis = ['❤️', '🌟', '🐾', '🎮', '📚', '✨'];
+      const summaryEl = document.getElementById('reactions-summary');
+      let counts = JSON.parse(localStorage.getItem('reactions') || '{}');
+      emojis.forEach(e => { if (!(e in counts)) counts[e] = 0; });
+
+      function updateSummary() {
+        summaryEl.innerHTML = emojis
+          .filter(e => counts[e] > 0)
+          .map(e => `<span>${e} ${counts[e]}</span>`)
+          .join(' · ') || '—';
+      }
+
+      function createFirework(x, y, emoji, count = 7) {
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('div');
+          particle.className = 'firework-particle';
+          particle.textContent = emoji;
+          particle.style.left = `${x}px`;
+          particle.style.top = `${y}px`;
+          document.body.appendChild(particle);
+
+          const angle = Math.random() * Math.PI * 2;
+          const distance = 15 + Math.random() * 60;
+          const duration = 0.4 + Math.random() * 0.3;
+          const scale = 0.3 + Math.random() * 0.5;
+          const rotate = (Math.random() - 0.5) * 200;
+
+          particle.style.opacity = '0';
+          particle.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(0deg)`;
+
+          requestAnimationFrame(() => {
+            setTimeout(() => {
+              particle.style.transition = `transform ${duration}s, opacity ${duration*0.8}s`;
+              particle.style.opacity = '0';
+              particle.style.transform = `
+                translate(-50%, -50%)
+                translate(${Math.cos(angle)*distance}px, ${Math.sin(angle)*distance}px)
+                scale(0)
+                rotate(${rotate}deg)
+              `;
+            }, 30);
+          });
+
+          setTimeout(() => {
+            if (particle.parentNode) particle.remove();
+          }, duration * 1000 + 300);
+        }
+      }
+
+      updateSummary();
+
+      document.querySelectorAll('.reaction-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const emoji = this.dataset.emoji;
+          const rect = this.getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + rect.height / 2;
+
+          this.classList.add('clicked');
+          setTimeout(() => this.classList.remove('clicked'), 500);
+
+          createFirework(x, y, emoji, 6 + Math.floor(Math.random() * 2));
+
+          counts[emoji] = (counts[emoji] || 0) + 1;
+          localStorage.setItem('reactions', JSON.stringify(counts));
+          updateSummary();
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
